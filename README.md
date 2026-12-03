@@ -6,7 +6,7 @@ Reusable [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills
 
 ### `interactive-topic-tutor`
 
-Teaches one short topic (20 minutes max) from a topics file you provide: a clear explanation, a concrete worked example, a common pitfall, then 2–3 questions to check your understanding. At the end it offers to save a Markdown wrap-up of the session, and (if your file uses `- [ ]` checkboxes) to tick off the topic.
+Teaches one short topic (20 minutes max) from a topics file you provide: a clear explanation, a concrete worked example, a real company tech-blog post showing the idea in use, a common pitfall, then 2–3 questions to check your understanding. Where it helps, it builds small learning artifacts such as flashcards, step-through diagrams or mini quizzes. At the end it asks whether it can wrap up the session (a Markdown summary file) and mark the topic completed (if your file uses `- [ ]` checkboxes).
 
 #### Install
 
