@@ -1,6 +1,6 @@
 ---
 name: execute-plan
-description: Run a plan written by /orchestrate — implement each task in a fresh agent (Harrison, Claudette or Dexter), have a separate read-only task-reviewer check and test it, send findings back to the implementer until it passes, then move on. Use when the user says "execute the plan", "run the plan", "/execute-plan", or approves a plan from /orchestrate.
+description: Run a plan written by /orchestrate — implement each task in a fresh agent (Harrison, Claudette or Dexter), have Charley, a separate read-only reviewer on Opus, check and test it, send findings back to the implementer until it passes, then move on. Use when the user says "execute the plan", "run the plan", "/execute-plan", or approves a plan from /orchestrate.
 ---
 
 # Execute plan
@@ -45,7 +45,7 @@ Do not paste this conversation or other tasks' full briefs. Give the agent what 
 
 ### 2. Review
 
-When the implementer reports, start a **new** `task-reviewer`, with `model` set by the task's review depth: `light` → `haiku`, `standard` → `sonnet`, `deep` → `opus`. Give it:
+When the implementer reports, start a **new** `charley` (don't override its model). Give it:
 
 ```
 Review task <id>: <title>
@@ -75,6 +75,6 @@ If an implementer stops to say the brief is unclear or wrong, don't guess: ask t
 
 ## When every task is done
 
-1. Start one final `task-reviewer` (model `opus` if any task had `deep` review, otherwise `sonnet`) to review all staged changes (`git diff --cached`) against the plan's Goal: problems *between* tasks, things the per-task reviews couldn't see. Tell it to treat the staged changes as the change under review.
+1. Start one final `charley` to review all staged changes (`git diff --cached`) against the plan's Goal: problems *between* tasks, things the per-task reviews couldn't see. Tell it to treat the staged changes as the change under review.
 2. If it finds problems, show them to the user and ask whether to fix them (as new tasks in the plan) or leave them.
 3. Report: tasks done, which agent did each, any escalations, and the final review result. The changes are staged, not committed: ask the user if they want to commit.

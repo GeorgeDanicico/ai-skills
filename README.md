@@ -8,17 +8,17 @@ Plan a coding task once, then have it implemented task by task. Each task goes t
 
 | Piece | Kind | Role |
 |---|---|---|
-| `orchestrate` | skill | Splits the task into subtasks with "Done when" criteria, picks an implementer and review depth for each, writes `.claude/plans/<slug>.md`. Changes no code. |
-| `execute-plan` | skill | Runs the plan: for each task, writes a brief, starts the implementer, starts the reviewer, sends findings back until it passes, stages the result. Ends with a review of the whole change. |
+| `orchestrate` | skill | Splits the task into subtasks with "Done when" criteria, picks an implementer for each, writes `.claude/plans/<slug>.md`. Changes no code. |
+| `execute-plan` | skill | Runs the plan: for each task, writes a brief, starts the implementer, starts Charley, sends findings back until it passes, stages the result. Ends with a review of the whole change. |
 | `harrison` | agent (Haiku) | Light implementer: mechanical, fully specified work. |
 | `claudette` | agent (Sonnet) | Standard implementer: the default. |
 | `dexter` | agent (Opus) | Deep implementer: hard or risky work, and escalations. |
-| `task-reviewer` | agent (read-only) | Checks one task against its criteria, runs the tests, returns PASS/FAIL with findings. Has no Edit or Write tools. Its model is set per task: Haiku, Sonnet or Opus. |
+| `charley` | agent (Opus, read-only) | Reviewer: checks each task against its criteria, runs the tests, returns PASS/FAIL with findings. Has no Edit or Write tools. |
 
 How a task runs:
 
 ```
-implementer ──▶ task-reviewer ──PASS──▶ stage changes, next task
+implementer ──▶ charley ──PASS──▶ stage changes, next task
      ▲               │
      └───findings────┘ FAIL (2 rounds, then escalate Harrison → Claudette → Dexter)
 ```

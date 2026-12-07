@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Plan a coding task for the agent team — split it into subtasks, give each one acceptance criteria, pick the implementer (Harrison/Haiku, Claudette/Sonnet, Dexter/Opus) and review depth, and write it all to a plan file for /execute-plan. Plans only; implements nothing. Use when the user says "orchestrate", "plan this for the team", "split this into tasks", or asks to break a task down and route it to models.
+description: Plan a coding task for the agent team — split it into subtasks, give each one acceptance criteria, pick the implementer (Harrison/Haiku, Claudette/Sonnet, Dexter/Opus), and write it all to a plan file for /execute-plan. Plans only; implements nothing. Use when the user says "orchestrate", "plan this for the team", "split this into tasks", or asks to break a task down and route it to models.
 ---
 
 # Orchestrate
@@ -21,7 +21,7 @@ Each task must be something one agent can do from a brief alone, without this co
 - **Testable.** Every task gets "Done when" criteria a reviewer can check: behaviour, tests passing, an API shape. Not "looks good".
 - **Order.** List tasks in the order they should run; note dependencies.
 
-## 3. Pick the implementer and review depth
+## 3. Pick the implementer
 
 | Agent | Model | Give it |
 |---|---|---|
@@ -29,13 +29,7 @@ Each task must be something one agent can do from a brief alone, without this co
 | `claudette` | Sonnet | The default. Features from a clear spec, contained refactors, bug fixes with a known cause. |
 | `dexter` | Opus | Ambiguous design, unknown root cause, changes across many modules, security, concurrency, data migrations. |
 
-Pick the cheapest agent that can plausibly do it; `/execute-plan` escalates if it fails.
-
-| Review | Reviewer model | Use for |
-|---|---|---|
-| `light` | Haiku | Mechanical tasks: run tests, check the diff stays in scope. |
-| `standard` | Sonnet | Most tasks. |
-| `deep` | Opus | Risky tasks: security, money, data, concurrency. Never lighter than the implementer for these. |
+Pick the cheapest agent that can plausibly do it; `/execute-plan` escalates if it fails. Every task is reviewed by Charley (Opus), whichever agent implements it.
 
 ## 4. Write the plan file
 
@@ -53,7 +47,6 @@ how to run tests (exact command), things not to touch.>
 
 ## T1. <short title>
 - **Agent:** harrison | claudette | dexter
-- **Review:** light | standard | deep
 - **Depends on:** none | T<n>, ...
 - **Files:** `path/one`, `path/two`
 - **Brief:** <what to build and how it fits in. Name the functions, classes and
@@ -68,4 +61,4 @@ how to run tests (exact command), things not to touch.>
 
 ## 5. Hand over
 
-Show the user a compact summary — one line per task with its agent and review depth — and the plan file's path. Tell them they can edit the file, then run `/execute-plan` (or `/execute-plan <path>`) to start. When they approve the plan as is, set **Status:** to `approved`.
+Show the user a compact summary — one line per task with its agent — and the plan file's path. Tell them they can edit the file, then run `/execute-plan` (or `/execute-plan <path>`) to start. When they approve the plan as is, set **Status:** to `approved`.
