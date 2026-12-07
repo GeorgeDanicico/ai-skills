@@ -1,6 +1,47 @@
 # ai-skills
 
-Reusable [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills).
+Reusable [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills) and [subagents](https://docs.claude.com/en/docs/claude-code/sub-agents).
+
+## Agent team: `orchestrate` + `execute-plan`
+
+Plan a coding task once, then have it implemented task by task. Each task goes to a fresh agent on the cheapest model that can do it, and a separate agent that didn't write the code reviews it.
+
+| Piece | Kind | Role |
+|---|---|---|
+| `orchestrate` | skill | Splits the task into subtasks with "Done when" criteria, picks an implementer for each, writes `.claude/plans/<slug>.md`. Changes no code. |
+| `execute-plan` | skill | Runs the plan: for each task, writes a brief, starts the implementer, starts Charley, sends findings back until it passes, stages the result. Ends with a review of the whole change. |
+| `harrison` | agent (Haiku) | Light implementer: mechanical, fully specified work. |
+| `claudette` | agent (Sonnet) | Standard implementer: the default. |
+| `dexter` | agent (Opus) | Deep implementer: hard or risky work, and escalations. |
+| `charley` | agent (Opus, read-only) | Reviewer: checks each task against its criteria, runs the tests, returns PASS/FAIL with findings. Has no Edit or Write tools. |
+
+How a task runs:
+
+```
+implementer ──▶ charley ──PASS──▶ stage changes, next task
+     ▲               │
+     └───findings────┘ FAIL (2 rounds, then escalate Harrison → Claudette → Dexter)
+```
+
+#### Install
+
+```bash
+cp -R orchestrate execute-plan ~/.claude/skills/
+```
+
+```bash
+mkdir -p ~/.claude/agents && cp agents/*.md ~/.claude/agents/
+```
+
+#### Use
+
+```
+/orchestrate add rate limiting to the public API     # writes the plan; review or edit it
+/execute-plan                                         # runs the most recent plan
+/execute-plan .claude/plans/rate-limiting.md          # or a specific one
+```
+
+Start `/execute-plan` with a clean working tree: the reviewer tells tasks apart by what is staged. Nothing is committed; you decide at the end.
 
 ## Skills
 
