@@ -2,7 +2,7 @@
 
 Reusable [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills) and [subagents](https://docs.claude.com/en/docs/claude-code/sub-agents).
 
-## Agent team: `orchestrate` + `execute-plan`
+## Agent team: `orchestrate` + `execute-plan` / `start-task`
 
 Plan a coding task once, then have it implemented task by task. Each task goes to a fresh agent on the cheapest model that can do it, and a separate agent that didn't write the code reviews it.
 
@@ -10,6 +10,7 @@ Plan a coding task once, then have it implemented task by task. Each task goes t
 |---|---|---|
 | `orchestrate` | skill | Splits the task into subtasks with "Done when" criteria, picks an implementer for each, writes `.claude/plans/<slug>.md`. Changes no code. |
 | `execute-plan` | skill | Runs the plan: for each task, writes a brief, starts the implementer, starts Charley, sends findings back until it passes, stages the result. Ends with a review of the whole change. |
+| `start-task` | skill | Runs **one** task, from a plan file (`T3`) or from a plan agreed in the conversation (`step 2`): fresh implementer, then Charley when the change warrants it (skipped only for small mechanical changes), same fix loop and escalation. Stages the result. |
 | `harrison` | agent (Haiku) | Light implementer: mechanical, fully specified work. |
 | `claudette` | agent (Sonnet) | Standard implementer: the default. |
 | `dexter` | agent (Opus) | Deep implementer: hard or risky work, and escalations. |
@@ -26,7 +27,7 @@ implementer ──▶ charley ──PASS──▶ stage changes, next task
 #### Install
 
 ```bash
-cp -R orchestrate execute-plan ~/.claude/skills/
+cp -R orchestrate execute-plan start-task ~/.claude/skills/
 ```
 
 ```bash
@@ -39,9 +40,11 @@ mkdir -p ~/.claude/agents && cp agents/*.md ~/.claude/agents/
 /orchestrate add rate limiting to the public API     # writes the plan; review or edit it
 /execute-plan                                         # runs the most recent plan
 /execute-plan .claude/plans/rate-limiting.md          # or a specific one
+/start-task T2                                        # or run one task at a time
+/start-task step 3 with dexter --review               # a step of a plan discussed in chat, chosen agent, forced review
 ```
 
-Start `/execute-plan` with a clean working tree: the reviewer tells tasks apart by what is staged. Nothing is committed; you decide at the end.
+Start `/execute-plan` or `/start-task` with a clean working tree (staged changes from earlier tasks are fine): the reviewer tells tasks apart by what is staged. Nothing is committed; you decide at the end.
 
 ## Skills
 
